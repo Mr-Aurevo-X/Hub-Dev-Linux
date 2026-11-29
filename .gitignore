@@ -5,3 +5,8 @@ dist/
 .cursor/
 
 graphify-out/
+
+# Optional local secrets / logs
+.env
+.env.*
+*.log
