@@ -1,6 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 app-id: org.mraurevox.HubDev
 runtime: org.gnome.Platform
-runtime-version: "49"
+runtime-version: "51"
 sdk: org.gnome.Sdk
 command: hub-dev
 finish-args:
@@ -12,13 +13,12 @@ finish-args:
   - --filesystem=host
   - --filesystem=xdg-config/Mr-Aurevo-X:create
   - --talk-name=org.freedesktop.Flatpak
-  - --talk-name=org.freedesktop.Notifications
 modules:
   - name: hub-dev
     buildsystem: simple
     build-commands:
       - install -d ${FLATPAK_DEST}/share/hub-dev
-      - find core ui -type d -name __pycache__ -prune -exec rm -rf {} +
+      - find core ui ui_kit -type d -name __pycache__ -prune -exec rm -rf {} +
       - cp -a main.py VERSION requirements.txt core ui ui_kit ${FLATPAK_DEST}/share/hub-dev/
       - install -Dm755 packaging/flatpak/hub-dev.in ${FLATPAK_DEST}/bin/hub-dev
       - install -Dm644 packaging/flatpak/org.mraurevox.HubDev.desktop
