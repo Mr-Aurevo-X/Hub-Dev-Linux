@@ -202,3 +202,29 @@ def test_start_twice_is_refused(isolated_registry, monkeypatch, tmp_path) -> Non
         spawn.start(entry)
     spawn.stop("sleep")
     assert not spawn.is_running("sleep")
+
+
+def test_flatpak_start_forwards_host_path_not_sandbox_path(isolated_registry, monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("FLATPAK_ID", "org.mraurevox.HubDev")
+    monkeypatch.setenv("PATH", "/app/bin:/usr/bin")
+    monkeypatch.setattr(spawn.hostcmd, "host_path", lambda: "/usr/local/bin:/usr/bin:/bin")
+    monkeypatch.setattr(spawn.toolchain, "extra_bin_dirs", lambda: [])
+    monkeypatch.setattr(spawn.ports, "is_loopback_port_open", lambda port: False)
+    seen: list[list[str]] = []
+
+    class FakeProc:
+        pid = 1
+
+        def poll(self):
+            return None
+
+    def fake_popen(argv, **kwargs):
+        seen.append(list(argv))
+        return FakeProc()
+
+    monkeypatch.setattr(spawn.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(spawn.time, "sleep", lambda s: None)
+    spawn.start(AppEntry(id="fp", name="fp", cwd=str(tmp_path), command="npm", args=["run", "dev"]))
+    spawn._running.pop("fp", None)
+    path_flags = [arg for arg in seen[0] if arg.startswith("--env=PATH=")]
+    assert path_flags == ["--env=PATH=/usr/local/bin:/usr/bin:/bin"]

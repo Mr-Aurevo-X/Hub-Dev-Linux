@@ -85,7 +85,10 @@ def start(entry: AppEntry) -> None:
     cwd = Path(entry.cwd).expanduser()
     if not cwd.is_dir():
         raise FileNotFoundError(str(cwd))
-    env = toolchain.prepare_env(os.environ.copy(), cwd=cwd)
+    base_env = os.environ.copy()
+    if hostcmd.in_flatpak():
+        base_env["PATH"] = hostcmd.host_path()
+    env = toolchain.prepare_env(base_env, cwd=cwd)
     if entry.force_loopback:
         env.setdefault("HOST", "127.0.0.1")
         env.setdefault("HOSTNAME", "127.0.0.1")
