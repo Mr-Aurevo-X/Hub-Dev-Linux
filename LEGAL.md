@@ -12,7 +12,7 @@ Le code source est un logiciel libre sous licence [GPL-3.0-or-later](LICENSE).
 3. Vous êtes seul responsable des processus et serveurs que vous démarrez (`flatpak-spawn --host`).
 4. Usage autorisé : personnel ou professionnel sur des systèmes que vous administrez légitimement.
 5. Toute copie ou redistribution doit respecter la GPL-3.0-or-later.
-6. Pas d’installation automatique : la vérif. GitHub n’affiche que des commandes à copier-coller.
+6. Pas d’installation automatique : la vérif. GitHub (optionnelle) n’affiche que des commandes à copier-coller.
 
 ## Vie privée (RGPD)
 
@@ -20,10 +20,12 @@ Mr-Aurevo-X **ne collecte aucune donnée personnelle**. Pas de compte, pas de t�
 
 - Stockage local : `~/.config/Mr-Aurevo-X/hubs/dev/`
 - Le Flatpak lit le disque hôte pour scanner et lancer vos serveurs localhost. Rien n’est envoyé à l’éditeur.
-- **Vérif. versions au démarrage** : GET `api.github.com/repos/Mr-Aurevo-X/Hub-Dev-Linux/releases` (lecture seule). Pas de toggle dans cette app. GitHub peut voir IP / User-Agent selon **sa** politique.
+- **Vérif. des versions (optionnelle, désactivée par défaut)** : GET `api.github.com/repos/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest` (lecture seule), au démarrage seulement si vous l’activez (Paramètres → Mises à jour) et sur clic du bouton « Vérifier les mises à jour ». GitHub peut voir IP / User-Agent selon **sa** politique. Jusqu’à la 1.2.9, cette vérif. partait à chaque démarrage, sans réglage.
 - Dons Discord / crypto (in-app) : sites de ces opérateurs, sur clic.
 
 Droit belge.
+
+Textes complets : [TERMS.md](TERMS.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [TRADEMARK.md](TRADEMARK.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [LICENSE.fr.md](LICENSE.fr.md) (résumé non officiel).
 
 Contact : dépôt `Mr-Aurevo-X/Hub-Dev-Linux`.
 
@@ -41,7 +43,7 @@ Source code is free software under [GPL-3.0-or-later](LICENSE).
 3. You are solely responsible for processes and servers you start (`flatpak-spawn --host`).
 4. Permitted use: personal or professional on systems you legitimately administer.
 5. Any copy or redistribution must follow GPL-3.0-or-later.
-6. No automatic installer: the GitHub check only shows copy-paste commands.
+6. No automatic installer: the (optional) GitHub check only shows copy-paste commands.
 
 ## Privacy (GDPR)
 
@@ -49,9 +51,11 @@ Mr-Aurevo-X **collects no personal data**. No account, no telemetry, no ads.
 
 - Local storage: `~/.config/Mr-Aurevo-X/hubs/dev/`
 - The Flatpak reads the host disk to scan and start your localhost servers. Nothing is sent to the publisher.
-- **Startup version check**: GET `api.github.com/repos/Mr-Aurevo-X/Hub-Dev-Linux/releases` (read-only). No toggle in this app. GitHub may see IP / User-Agent under **its** policy.
+- **Version check (optional, off by default)**: GET `api.github.com/repos/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest` (read-only), at startup only if you turn it on (Preferences → Updates) and when you click "Check for updates". GitHub may see IP / User-Agent under **its** policy. Up to 1.2.9 this check ran at every startup, without a switch.
 - Donate links (Discord / crypto (in-app)): those operators’ sites, on click.
 
 Belgian law.
+
+Full texts: [TERMS.md](TERMS.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [TRADEMARK.md](TRADEMARK.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Contact: repo `Mr-Aurevo-X/Hub-Dev-Linux`.

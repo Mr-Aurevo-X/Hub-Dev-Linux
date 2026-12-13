@@ -11,8 +11,8 @@
       seuls les projets réellement lançables sont listés, avec port et commande.
     </p>
     <p>
-      Local-first, pas de télémétrie. Vérification GitHub en lecture seule au
-      démarrage, sans install automatique.
+      Local-first, pas de télémétrie. Vérification GitHub des versions optionnelle
+      (désactivée par défaut, lecture seule), sans install automatique.
     </p>
   </description>
   <metadata_license>CC0-1.0</metadata_license>
