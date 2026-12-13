@@ -66,3 +66,36 @@ def test_clear_scan_wipes_apps_and_roots(tmp_path, monkeypatch) -> None:
     assert count == 1
     assert loaded.apps == []
     assert loaded.allowed_roots == []
+
+
+@pytest.mark.parametrize(
+    "payload",
+    ['{"version":1,"apps":[{"name":"x"', '{"apps":[{"name":"no id or cwd"}]}', '["not", "a", "dict"]'],
+)
+def test_corrupt_registry_loads_empty_and_keeps_a_backup(tmp_path, monkeypatch, payload):
+    path = tmp_path / "apps.json"
+    monkeypatch.setattr(Registry, "path", classmethod(lambda cls: path))
+    path.write_text(payload, encoding="utf-8")
+    loaded = Registry.load()
+    assert loaded.apps == []
+    backups = list(tmp_path.glob("apps.json.corrupt-*"))
+    assert len(backups) == 1 and backups[0].read_text(encoding="utf-8") == payload
+
+
+def test_registry_save_is_atomic(tmp_path, monkeypatch):
+    path = tmp_path / "apps.json"
+    monkeypatch.setattr(Registry, "path", classmethod(lambda cls: path))
+    reg = Registry.default_empty()
+    reg.apps.append(AppEntry(id="a", name="A", cwd="/tmp", command="npm"))
+    reg.save()
+    assert [p.name for p in tmp_path.iterdir()] == ["apps.json"]
+    assert Registry.load().apps[0].id == "a"
+
+
+def test_corrupt_registry_backup_is_not_duplicated(tmp_path, monkeypatch):
+    path = tmp_path / "apps.json"
+    monkeypatch.setattr(Registry, "path", classmethod(lambda cls: path))
+    path.write_text("{broken", encoding="utf-8")
+    for _ in range(3):
+        Registry.load()
+    assert len(list(tmp_path.glob("apps.json.corrupt-*"))) == 1

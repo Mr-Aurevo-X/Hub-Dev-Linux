@@ -12,6 +12,8 @@ from core.paths import data_dir
 
 _FORWARDED_ENV = ("PATH", "HOST", "HOSTNAME")
 _WHICH_HOST: dict[str, str | None] = {}
+DEFAULT_HOST_PATH = "/usr/local/bin:/usr/bin:/bin"
+_HOST_PATH: str | None = None
 
 
 def in_flatpak() -> bool:
@@ -42,6 +44,32 @@ def which(command: str) -> str | None:
     if found:
         _WHICH_HOST[command] = found
     return found
+
+
+def host_path() -> str:
+    """PATH of the host session (not the sandbox's /app/bin:/usr/bin).
+
+    Servers started through flatpak-spawn must resolve tools the same way the
+    scanner did (hostcmd.which runs on the host), e.g. /usr/local/bin or rustup.
+    """
+    global _HOST_PATH  # noqa: PLW0603
+    if not in_flatpak():
+        return os.environ.get("PATH") or DEFAULT_HOST_PATH
+    if _HOST_PATH is not None:
+        return _HOST_PATH
+    try:
+        out = subprocess.run(
+            ["flatpak-spawn", "--host", "--", "printenv", "PATH"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        found = (out.stdout or "").strip() if out.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        found = ""
+    _HOST_PATH = found or DEFAULT_HOST_PATH
+    return _HOST_PATH
 
 
 def spawn_argv(

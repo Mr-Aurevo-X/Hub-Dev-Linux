@@ -6,6 +6,8 @@ import json
 import urllib.error
 import urllib.request
 
+import pytest
+
 from core import updater
 
 
@@ -150,3 +152,23 @@ def test_fetch_latest_falls_back_after_504(monkeypatch) -> None:
     assert info["version"] == "1.2.8"
     assert calls[0] == updater.RELEASES_LATEST_API
     assert updater.RELEASES_LIST_API in calls
+
+
+@pytest.mark.parametrize(
+    ("remote", "local", "expected"),
+    [
+        ("1.3", "1.2.9", True),
+        ("1.2.9", "1.3", False),
+        ("1.3.0-beta", "1.2.9", True),
+        ("1.2.9", "1.2.9", False),
+        ("2", "1.9.9", True),
+        ("garbage", "1.2.9", False),
+    ],
+)
+def test_semver_gt_handles_short_and_prerelease_versions(remote, local, expected) -> None:
+    assert updater._semver_gt(remote, local) is expected
+
+
+def test_semver_gt_equal_short_versions_do_not_crash() -> None:
+    assert updater._semver_gt("1.3", "1.3.0") is False
+    assert updater._semver_gt("v1.3.0", "1.3") is False

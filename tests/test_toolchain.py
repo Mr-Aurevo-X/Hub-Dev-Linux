@@ -30,3 +30,24 @@ def test_pnpm_version_from_package_manager(tmp_path) -> None:
     )
     assert toolchain.pnpm_version_for(tmp_path) == "9.15.0"
     assert toolchain.pnpm_version_for(tmp_path / "missing") == "9"
+
+
+def test_pnpm_version_rejects_shell_metacharacters(tmp_path) -> None:
+    (tmp_path / "package.json").write_text(
+        '{"packageManager":"pnpm@9; touch /tmp/pwned #"}',
+        encoding="utf-8",
+    )
+    assert toolchain.pnpm_version_for(tmp_path) == "9"
+
+
+def test_pnpm_shim_quotes_paths_and_version(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        toolchain.hostcmd,
+        "which",
+        lambda cmd: "/opt/my tools/npx" if cmd == "npx" else None,
+    )
+    monkeypatch.setattr(toolchain, "extra_bin_dirs", lambda: [])
+    shim = toolchain.ensure_pnpm_shim("9.15.0")
+    assert shim is not None
+    text = shim.read_text(encoding="utf-8")
+    assert "exec '/opt/my tools/npx' --yes pnpm@9.15.0 \"$@\"" in text

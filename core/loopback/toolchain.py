@@ -5,9 +5,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shlex
 from pathlib import Path
 
 from core.loopback import hostcmd
+
+# packageManager is read from an untrusted package.json and ends up in a shell shim.
+_PNPM_VERSION = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.\-]{0,63}$")
 
 
 def extra_bin_dirs() -> list[Path]:
@@ -65,7 +70,9 @@ def pnpm_version_for(cwd: Path) -> str:
         return "9"
     manager = str(data.get("packageManager") or "")
     if manager.startswith("pnpm@"):
-        return manager.split("@", 1)[1].split("+")[0] or "9"
+        version = manager.split("@", 1)[1].split("+")[0]
+        if _PNPM_VERSION.match(version):
+            return version
     return "9"
 
 
@@ -80,10 +87,13 @@ def ensure_pnpm_shim(version: str = "9") -> Path | None:
     directory = cache_bin()
     directory.mkdir(parents=True, exist_ok=True)
     shim = directory / "pnpm"
+    if not _PNPM_VERSION.match(version):
+        version = "9"
     if corepack:
-        payload = f"#!/bin/sh\nexec {corepack} pnpm \"$@\"\n"
+        payload = f"#!/bin/sh\nexec {shlex.quote(corepack)} pnpm \"$@\"\n"
     else:
-        payload = f"#!/bin/sh\nexec {npx} --yes pnpm@{version} \"$@\"\n"
+        spec = shlex.quote(f"pnpm@{version}")
+        payload = f"#!/bin/sh\nexec {shlex.quote(npx)} --yes {spec} \"$@\"\n"
     if not shim.is_file() or shim.read_text(encoding="utf-8") != payload:
         shim.write_text(payload, encoding="utf-8")
         shim.chmod(0o755)

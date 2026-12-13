@@ -1,86 +1,82 @@
-# Hub Dev (Linux)
+# Hub Dev
 
-> **WIP** — encore en développement.  
-> **WIP** — still in development.
+> **Work in progress.** Hub Dev works, but expect rough edges. Please report problems in the [issues](https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/issues).
 
-Lanceur localhost (ex-LocalDock) : scan des disques, tuiles, start/stop, ports. Outils : Diff texte, Snippets, JSON, .env, Lua.
+A local-first developer hub for Linux (GTK 4): find the dev servers on your disks, start and stop them, see every port open on loopback, plus small text, JSON, `.env` and Lua tools.
 
-**1.2.9** — [releases](https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases) · GPL-3.0-or-later · © 2026 Mr-Aurevo-X
+[![Latest release](https://img.shields.io/github/v/release/Mr-Aurevo-X/Hub-Dev-Linux?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+![Platform: Linux (Flatpak)](https://img.shields.io/badge/platform-Linux%20(Flatpak)-informational?style=flat-square)
 
----
+On Windows, use [LocalDock](https://github.com/Mr-Aurevo-X/LocalDock) instead.
 
-## Français
+## Features
 
-### Installer (Flatpak)
+- **Loopback**: scans your disks (or a folder you link) for launchable dev servers — npm, pnpm, yarn, bun, Vite, Next.js, Flask, FastAPI, Django, Laravel `artisan`, Docker Compose, Rails, Makefiles — and shows them as tiles with their port and command.
+- **Start / Stop**: runs the app's dev server and asks it to listen on `127.0.0.1`. From the Flatpak, servers run on your system through `flatpak-spawn --host`. **Stop** ends the process listening on the app's port, not only the helper process.
+- **Loopback ports**: every listening loopback port with process name and PID; open it in the browser or kill the process.
+- **History**: a local log of scans, starts and stops.
+- **Tools**: text diff, snippets (with tags, JSON import/export), JSON pretty/minify, `.env` sort and check, Lua pretty-print and syntax check.
+- French and English interface, chosen in the app.
+- Hub Dev itself listens on no port and has no account.
 
-Prérequis : [Flatpak](https://flatpak.org/setup/) + runtime GNOME 49 (installé automatiquement depuis Flathub au premier `flatpak install`).
+## Install (Flatpak)
 
-```bash
-rm -f org.mraurevox.HubDev.flatpak
-wget --no-continue -O org.mraurevox.HubDev.flatpak \
-  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/download/v1.2.9/org.mraurevox.HubDev.flatpak
-flatpak install --user -y --reinstall ./org.mraurevox.HubDev.flatpak
-wget --no-continue -O INSTALLER-RACCOURCI-FLATPAK.sh \
-  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/download/v1.2.9/INSTALLER-RACCOURCI-FLATPAK.sh
-bash ./INSTALLER-RACCOURCI-FLATPAK.sh
-flatpak run org.mraurevox.HubDev
-```
-
-Dev sans installer : `bash LANCER.sh`
-
-### Ce que ça fait
-
-- Loopback : scan, tuiles, start / stop, ports locaux
-- Arrêter coupe le process qui écoute le port (pas seulement le helper Flatpak)
-- Outils : diff texte, snippets, JSON, .env, Lua
-
-### Ce que ça ne fait pas
-
-Pas de télémétrie, pas d’install automatique, pas de canal Flathub.  
-Le Flatpak accède au disque hôte pour scanner et lancer **vos** serveurs.
-
-### Confidentialité
-
-Local-first. Données : `~/.config/Mr-Aurevo-X/hubs/dev/`.  
-Vérif. GitHub au démarrage (lecture seule, pas de toggle).  
-Texte : [LEGAL.md](LEGAL.md).
-
----
-
-## English
-
-Localhost launcher (ex-LocalDock): disk scan, tiles, start/stop, ports. Tools: text diff, snippets, JSON, .env, Lua.
-
-### Install (Flatpak)
+Releases are Flatpak bundles only. You need [Flatpak](https://flatpak.org/setup/) with the Flathub remote; the GNOME runtime is installed from Flathub on first install.
 
 ```bash
 rm -f org.mraurevox.HubDev.flatpak
 wget --no-continue -O org.mraurevox.HubDev.flatpak \
-  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/download/v1.2.9/org.mraurevox.HubDev.flatpak
+  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest/download/org.mraurevox.HubDev.flatpak
 flatpak install --user -y --reinstall ./org.mraurevox.HubDev.flatpak
 wget --no-continue -O INSTALLER-RACCOURCI-FLATPAK.sh \
-  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/download/v1.2.9/INSTALLER-RACCOURCI-FLATPAK.sh
-bash ./INSTALLER-RACCOURCI-FLATPAK.sh
+  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest/download/INSTALLER-RACCOURCI-FLATPAK.sh
+bash ./INSTALLER-RACCOURCI-FLATPAK.sh   # optional: menu shortcut
 flatpak run org.mraurevox.HubDev
 ```
 
-Dev without install: `bash LANCER.sh`
+To update, run the same commands with the newer release: your apps and settings are kept. Uninstall with `flatpak uninstall --user org.mraurevox.HubDev`.
 
-Stop kills the process listening on the port (not only the Flatpak helper).  
-No telemetry, no auto-install. The Flatpak uses host disk access to scan and start your servers. See [LEGAL.md](LEGAL.md).
+The Flatpak has access to your files and runs commands on your system: it needs this to scan your projects and start your servers, so it does not sandbox the app.
+
+## Privacy
+
+- No telemetry, no account, no analytics.
+- The only network request Hub Dev makes on its own is the optional version check, which reads the latest release from `api.github.com`. It is **off by default**: turn it on in **Preferences → Updates**, or click **Check for updates** when you want. Hub Dev never downloads or installs an update; it shows the commands to copy. (Version 1.2.9 and earlier ran this check at every startup.)
+- Everything stays on this computer: registered apps, history and settings in `~/.config/Mr-Aurevo-X/hubs/dev/`, snippets and server logs in `~/.local/share/hub-dev/` (Flatpak: `~/.var/app/org.mraurevox.HubDev/data/hub-dev/`).
+
+Details: [PRIVACY.md](PRIVACY.md).
+
+## Build from source
+
+You need Python 3 with GTK 4 and libadwaita from your distribution; building PyGObject also needs gobject-introspection and cairo development files. For the Flatpak, you need `flatpak-builder`.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt pytest
+.venv/bin/pytest -q
+.venv/bin/python main.py                # or: bash LANCER.sh (system python3)
+bash packaging/build-flatpak.sh         # → dist/org.mraurevox.HubDev.flatpak
+```
+
+## Support the project
+
+If Hub Dev saves you time, you can support the author: https://github.com/Mr-Aurevo-X#user-content-support (in the app: **Support** tab). Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
+
+## Security
+
+Please report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Issues are welcome (bugs, ideas); pull requests are not accepted.
+
+## License
+
+Hub Dev is free software under the GNU General Public License, version 3 or later: GPL-3.0-or-later, see [LICENSE](LICENSE) (unofficial French summary: [LICENSE.fr.md](LICENSE.fr.md)). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); name and logo in [TRADEMARK.md](TRADEMARK.md); terms in [TERMS.md](TERMS.md).
+
+Hub Dev is provided as is, without warranty of any kind.
 
 ---
 
-## Soutien (optionnel) / Support (optional)
-
-Si le boulot te plaît, un café — sinon profite.  
-If you like the work, a coffee — otherwise just enjoy it.
-
-[![Discord](https://img.shields.io/badge/Discord-Mr--Aurevo--X-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=050807)](https://discord.com/users/406891052516114442)
-
-Dons crypto : [liste complète sur le profil GitHub](https://github.com/Mr-Aurevo-X#user-content-support) (apps hub GTK : onglet **Soutien** / **Support** — copie locale).  
-Crypto donations: [full list on GitHub profile](https://github.com/Mr-Aurevo-X#user-content-support) (GTK hub apps: **Support** tab — copy addresses in-app).
-
----
-
-Copyright © 2026 Mr-Aurevo-X — GPL-3.0-or-later
+Copyright © 2026 Mr-Aurevo-X · https://mr-aurevo-x.github.io

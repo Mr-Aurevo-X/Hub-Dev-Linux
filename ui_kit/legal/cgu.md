@@ -6,7 +6,7 @@ Licence : GNU GPL-3.0-or-later
 
 ## 1. Objet
 
-Hub Dev est une application de bureau Linux (GTK 4 / libadwaita). **Local-first** : pas de télémétrie. Une lecture GitHub (versions) part au démarrage — voir RGPD. Ce n'est pas un fonctionnement hors-ligne total.
+Hub Dev est une application de bureau Linux (GTK 4 / libadwaita). **Local-first** : pas de télémétrie. La lecture GitHub (versions) est optionnelle et désactivée par défaut — voir RGPD.
 
 ## 2. Licence
 
@@ -18,7 +18,7 @@ Le logiciel est livré autonome. L'éditeur n'a aucune obligation de versions fu
 
 ## 4. Responsabilité
 
-Logiciel fourni **en l'état**. Vous assumez les actions système que vous déclenchez (processus, réseau, fichiers). Les serveurs de développement que vous ouvrez peuvent sortir du poste.
+Logiciel fourni **en l'état**. Vous assumez les actions système que vous déclenchez (processus, réseau, fichiers). Les serveurs de développement que vous ouvrez peuvent sortir du poste. **Arrêter** termine le processus qui écoute sur le port de l'app, même s'il n'a pas été lancé par Hub Dev, et **Kill** termine le processus choisi, sans confirmation.
 
 Le bundle Flatpak accède au disque hôte et lance npm/pnpm/docker **sur la machine** (`flatpak-spawn --host`) pour scanner et démarrer vos serveurs localhost. Rien n'est envoyé à l'éditeur.
 

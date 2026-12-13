@@ -485,3 +485,42 @@ def test_scan_disk_replaces_stale_without_roots(tmp_path, monkeypatch) -> None:
     assert "stale" not in names
     assert "ok" in names
     assert Registry.load().allowed_roots == []
+
+
+def test_detects_django_with_local_venv(tmp_path) -> None:
+    proj = tmp_path / "shop"
+    (proj / ".venv" / "bin").mkdir(parents=True)
+    py = proj / ".venv" / "bin" / "python"
+    py.write_text("#!/bin/sh\n", encoding="utf-8")
+    py.chmod(0o755)
+    (proj / "manage.py").write_text("import django\n", encoding="utf-8")
+    hit = scanner._detect_python(proj)
+    assert hit is not None
+    assert hit.command == str(py)
+    assert hit.args == ["manage.py", "runserver", "127.0.0.1:8000"]
+    assert hit.preferred_port == 8000
+    assert scanner.is_launchable(hit)
+    Registry.default_empty().validate_command(hit.command)
+
+
+def test_detects_rails_binstub_and_gemfile(tmp_path, monkeypatch) -> None:
+    binstub = tmp_path / "blog"
+    (binstub / "bin").mkdir(parents=True)
+    (binstub / "bin" / "rails").write_text("#!/usr/bin/env ruby\n", encoding="utf-8")
+    (binstub / "bin" / "rails").chmod(0o755)
+    hit = scanner._detect_rails(binstub)
+    assert hit is not None and hit.command == "bin/rails"
+    assert hit.args == ["server", "-b", "127.0.0.1", "-p", "3000"]
+    assert scanner.is_launchable(hit)
+
+    gem = tmp_path / "api"
+    gem.mkdir()
+    (gem / "Gemfile").write_text("source 'https://rubygems.org'\ngem 'rails', '~> 8.0'\n", encoding="utf-8")
+    (gem / ".env").write_text("PORT=4567\n", encoding="utf-8")
+    hit = scanner._detect_rails(gem)
+    assert hit is not None and hit.command == "rails" and hit.preferred_port == 4567
+
+    plain = tmp_path / "gem-only"
+    plain.mkdir()
+    (plain / "Gemfile").write_text("gem 'sinatra'\n", encoding="utf-8")
+    assert scanner._detect_rails(plain) is None

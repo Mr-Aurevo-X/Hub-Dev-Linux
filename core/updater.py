@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import ssl
 import time
 import urllib.error
@@ -117,16 +118,23 @@ def check_for_update(*, raise_on_error: bool = False) -> dict | None:
 
 
 def _semver_gt(a: str, b: str) -> bool:
-    def parts(v: str) -> list[int]:
-        return [int(x) for x in v.split(".")[:3] if x.isdigit()]
+    """True if version *a* is strictly newer than *b* (major.minor.patch only).
 
-    pa, pb = parts(a), parts(b)
-    for i in range(3):
-        if pa[i] > pb[i]:
-            return True
-        if pa[i] < pb[i]:
-            return False
-    return False
+    Missing parts count as 0 and a pre-release suffix ("1.3.0-beta") is ignored,
+    so short or decorated tags never crash the startup check.
+    """
+
+    def parts(v: str) -> tuple[int, int, int]:
+        out: list[int] = []
+        for chunk in v.strip().lstrip("vV").split(".")[:3]:
+            digits = re.match(r"\d+", chunk)
+            if digits is None:
+                break
+            out.append(int(digits.group(0)))
+        out += [0] * (3 - len(out))
+        return out[0], out[1], out[2]
+
+    return parts(a) > parts(b)
 
 
 def format_update_dialog_commands(info: dict) -> str:

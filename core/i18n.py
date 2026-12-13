@@ -101,6 +101,11 @@ _STRINGS: dict[str, dict[str, str]] = {
     "snippets_import": {"fr": "Import JSON", "en": "Import JSON"},
     "copy": {"fr": "Copier", "en": "Copy"},
     "copied": {"fr": "Copié", "en": "Copied"},
+    "update_up_to_date": {"fr": "Hub Dev est à jour ({version})", "en": "Hub Dev is up to date ({version})"},
+    "update_unavailable": {
+        "fr": "Vérification impossible (GitHub injoignable)",
+        "en": "Update check failed (GitHub unreachable)",
+    },
 }
 
 

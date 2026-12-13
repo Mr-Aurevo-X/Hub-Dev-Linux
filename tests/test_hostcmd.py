@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 from core.loopback import hostcmd
@@ -89,3 +90,31 @@ def test_log_path_uses_data_dir(tmp_path, monkeypatch) -> None:
     assert path == tmp_path / "hub-dev" / "logs" / "sentinel.log"
     assert path.parent.is_dir()
     assert isinstance(path, Path)
+
+
+def test_host_path_queries_host_once_and_falls_back(monkeypatch) -> None:
+    monkeypatch.setenv("FLATPAK_ID", "org.mraurevox.HubDev")
+    monkeypatch.setattr(hostcmd, "_HOST_PATH", None)
+    calls: list[list[str]] = []
+
+    def fake_run(argv, **kwargs):
+        calls.append(list(argv))
+        return subprocess.CompletedProcess(argv, 0, stdout="/usr/local/bin:/usr/bin:/bin\n", stderr="")
+
+    monkeypatch.setattr(hostcmd.subprocess, "run", fake_run)
+    assert hostcmd.host_path() == "/usr/local/bin:/usr/bin:/bin"
+    assert hostcmd.host_path() == "/usr/local/bin:/usr/bin:/bin"
+    assert calls == [["flatpak-spawn", "--host", "--", "printenv", "PATH"]]
+
+    monkeypatch.setattr(hostcmd, "_HOST_PATH", None)
+
+    def broken(argv, **kwargs):
+        raise OSError("no flatpak-spawn")
+
+    monkeypatch.setattr(hostcmd.subprocess, "run", broken)
+    assert hostcmd.host_path() == hostcmd.DEFAULT_HOST_PATH
+
+
+def test_host_path_outside_flatpak_is_own_path(monkeypatch) -> None:
+    monkeypatch.setenv("PATH", "/x/bin:/usr/bin")
+    assert hostcmd.host_path() == "/x/bin:/usr/bin"
