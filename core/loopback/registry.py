@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import time
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -56,10 +58,29 @@ class Registry:
         path = cls.path()
         if not path.is_file():
             return cls.default_empty()
-        data = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            text = path.read_text(encoding="utf-8")
+            loaded = cls._parse(json.loads(text))
+        except (OSError, UnicodeDecodeError):
+            return cls.default_empty()
+        except (ValueError, KeyError, TypeError, AttributeError):
+            # Unreadable registry: keep a copy for the user, start empty instead of
+            # crashing the window (the next save would otherwise overwrite it).
+            _backup_corrupt(path, text)
+            return cls.default_empty()
+        loaded.prune_roots()
+        if loaded.prune_covered_apps():
+            loaded.save()
+        return loaded
+
+    @classmethod
+    def _parse(cls, data: object) -> Registry:
+        if not isinstance(data, dict):
+            raise TypeError("apps.json root must be an object")
         roots = [str(x) for x in data.get("allowed_roots", [])]
         apps = []
         for raw in data.get("apps", []):
+            port = raw.get("preferred_port")
             apps.append(
                 AppEntry(
                     id=str(raw["id"]),
@@ -67,17 +88,13 @@ class Registry:
                     cwd=str(raw["cwd"]),
                     command=str(raw["command"]),
                     args=[str(a) for a in raw.get("args", [])],
-                    preferred_port=raw.get("preferred_port"),
+                    preferred_port=None if port in (None, "") else int(port),
                     force_loopback=bool(raw.get("force_loopback", True)),
                     enabled=bool(raw.get("enabled", True)),
                     profile=_coerce_profile(raw.get("profile")),
                 )
             )
-        loaded = cls(version=int(data.get("version", REGISTRY_VERSION)), allowed_roots=roots, apps=apps)
-        loaded.prune_roots()
-        if loaded.prune_covered_apps():
-            loaded.save()
-        return loaded
+        return cls(version=int(data.get("version", REGISTRY_VERSION)), allowed_roots=roots, apps=apps)
 
     @classmethod
     def default_empty(cls) -> Registry:
@@ -104,7 +121,9 @@ class Registry:
                 for a in self.apps
             ],
         }
-        path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp = path.with_name(f".{path.name}.tmp")
+        tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        os.replace(tmp, path)
 
     def validate_command(self, command: str) -> None:
         if not command or not _ALLOWED_CMD.match(command.split("/")[-1]):
@@ -362,6 +381,17 @@ class Registry:
             history.append("remove", app_id)
             return True
         return False
+
+
+def _backup_corrupt(path: Path, text: str) -> None:
+    backup = path.with_name(f"{path.name}.corrupt-{time.strftime('%Y%m%d-%H%M%S')}")
+    try:
+        for existing in path.parent.glob(f"{path.name}.corrupt-*"):
+            if existing.read_text(encoding="utf-8", errors="replace") == text:
+                return
+        backup.write_text(text, encoding="utf-8")
+    except OSError:
+        return
 
 
 def add_app_from_proposal(proposal: scanner.ProposedApp, reg: Registry | None = None) -> str:
