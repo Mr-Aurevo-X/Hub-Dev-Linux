@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+import threading
 from typing import Any
 
 import gi
@@ -169,7 +170,25 @@ class MainWindow(Adw.ApplicationWindow):
         app_settings.save_settings(self._settings)
 
     def _maybe_check_updates(self) -> bool:
-        info = updater.check_for_update()
+        self._run_update_check(manual=False)
+        return False
+
+    def _manual_check_updates(self) -> None:
+        self._run_update_check(manual=True)
+
+    def _run_update_check(self, *, manual: bool) -> None:
+        # Network I/O (with retries) must never block the GTK main loop.
+        def work() -> None:
+            try:
+                info = updater.check_for_update(raise_on_error=manual)
+                error = False
+            except (RuntimeError, OSError, ValueError):
+                info, error = None, True
+            GLib.idle_add(self._on_update_checked, info, error, manual)
+
+        threading.Thread(target=work, name="hub-dev-update-check", daemon=True).start()
+
+    def _on_update_checked(self, info: dict | None, error: bool, manual: bool) -> bool:
         if info:
             present_update_dialog(
                 self,
@@ -178,16 +197,8 @@ class MainWindow(Adw.ApplicationWindow):
                 updater.format_update_dialog_commands(info),
                 new_version=str(info.get("version") or "?"),
             )
+        elif manual and error:
+            show_toast(self._toast, i18n.t("update_unavailable"), 4)
+        elif manual:
+            show_toast(self._toast, i18n.t("update_up_to_date", version=updater.local_version()), 4)
         return False
-
-    def _manual_check_updates(self) -> None:
-        info = updater.check_for_update(raise_on_error=True)
-        if not info:
-            return
-        present_update_dialog(
-            self,
-            "",
-            updater.format_update_dialog_body(info),
-            updater.format_update_dialog_commands(info),
-            new_version=str(info.get("version") or "?"),
-        )
