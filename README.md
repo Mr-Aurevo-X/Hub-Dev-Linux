@@ -13,7 +13,7 @@ Lanceur localhost (ex-LocalDock) : scan des disques, tuiles, start/stop, ports. 
 
 ### Installer (Flatpak)
 
-Prérequis : [Flatpak](https://flatpak.org/setup/) + runtime GNOME 49 (installé automatiquement depuis Flathub au premier `flatpak install`).
+Prérequis : [Flatpak](https://flatpak.org/setup/) + runtime GNOME de Flathub (installé automatiquement depuis Flathub au premier `flatpak install`).
 
 ```bash
 rm -f org.mraurevox.HubDev.flatpak
@@ -26,7 +26,17 @@ bash ./INSTALLER-RACCOURCI-FLATPAK.sh
 flatpak run org.mraurevox.HubDev
 ```
 
-Dev sans installer : `bash LANCER.sh`
+Dev sans installer : `bash LANCER.sh` (python3 système avec PyGObject, GTK 4 et libadwaita).
+
+### Développement
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt pytest   # PyGObject compile : gobject-introspection + cairo requis
+.venv/bin/pytest -q
+.venv/bin/python main.py
+bash packaging/build-flatpak.sh                    # → dist/org.mraurevox.HubDev.flatpak
+```
 
 ### Ce que ça fait
 
@@ -64,7 +74,7 @@ bash ./INSTALLER-RACCOURCI-FLATPAK.sh
 flatpak run org.mraurevox.HubDev
 ```
 
-Dev without install: `bash LANCER.sh`
+Dev without install: `bash LANCER.sh`. Development (venv, tests, Flatpak build): see the French *Développement* section above.
 
 Stop kills the process listening on the port (not only the Flatpak helper).  
 No telemetry, no auto-install. The Flatpak uses host disk access to scan and start your servers. See [LEGAL.md](LEGAL.md).
