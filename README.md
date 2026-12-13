@@ -27,10 +27,10 @@ Releases are Flatpak bundles only. You need [Flatpak](https://flatpak.org/setup/
 ```bash
 rm -f org.mraurevox.HubDev.flatpak
 wget --no-continue -O org.mraurevox.HubDev.flatpak \
-  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/download/v1.2.9/org.mraurevox.HubDev.flatpak
+  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest/download/org.mraurevox.HubDev.flatpak
 flatpak install --user -y --reinstall ./org.mraurevox.HubDev.flatpak
 wget --no-continue -O INSTALLER-RACCOURCI-FLATPAK.sh \
-  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/download/v1.2.9/INSTALLER-RACCOURCI-FLATPAK.sh
+  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest/download/INSTALLER-RACCOURCI-FLATPAK.sh
 bash ./INSTALLER-RACCOURCI-FLATPAK.sh   # optional: menu shortcut
 flatpak run org.mraurevox.HubDev
 ```

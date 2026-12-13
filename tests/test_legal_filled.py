@@ -47,3 +47,20 @@ def test_privacy_matches_update_check_default() -> None:
     assert settings.DEFAULTS["check_updates_on_startup"] is False
     assert "off** by default" in privacy
     assert updater.RELEASES_LATEST_API.split("api.github.com")[1] in privacy
+
+
+def test_version_is_the_same_everywhere() -> None:
+    import re
+
+    from core import updater
+
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    assert updater.local_version() == version
+    meta = (ROOT / "packaging" / "flatpak" / "org.mraurevox.HubDev.metainfo.xml").read_text(encoding="utf-8")
+    assert re.search(r'<release version="([^"]+)"', meta).group(1) == version
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert re.search(r"^## (\S+)", changelog, re.M).group(1) == version
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "releases/latest/download/org.mraurevox.HubDev.flatpak" in readme
+    assert updater.RELEASE_REPO == "Mr-Aurevo-X/Hub-Dev-Linux"
+    assert updater.RELEASES_LATEST_API.endswith("/repos/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest")

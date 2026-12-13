@@ -30,6 +30,12 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.2.10" date="2026-12-13">
+      <description>
+        <p>Audit release. Fixes: servers started from the Flatpak get the host PATH; a corrupt apps.json no longer leaves the app without a window; shell injection through package.json packageManager; update check crash on short versions.</p>
+        <p>The GitHub update check is now opt-in (off by default) and never blocks the window. GNOME 51 runtime, one unused permission removed, sidebar repaint fix, legal files aligned with the other Mr-Aurevo-X apps.</p>
+      </description>
+    </release>
     <release version="1.2.9" date="2026-09-20">
       <description>
         <p>Soutien : Discord + crypto (onglet Soutien). PayPal/Revolut retirés.</p>
