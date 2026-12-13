@@ -21,7 +21,6 @@ from ui.helpers import show_toast
 _CSS = b"""
 .loopback-tile {
   min-width: 118px;
-  max-width: 150px;
   padding: 10px 8px;
   border-radius: 12px;
 }
