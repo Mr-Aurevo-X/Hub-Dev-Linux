@@ -25,6 +25,14 @@ _STRINGS: dict[str, dict[str, str]] = {
         "en": "Uni-UI preset and local color overrides.",
     },
     "updates": {"fr": "Mises à jour", "en": "Updates"},
+    "update_on_startup": {
+        "fr": "Vérifier les mises à jour au démarrage",
+        "en": "Check for updates at startup",
+    },
+    "update_on_startup_sub": {
+        "fr": "Interroge api.github.com (lecture seule). Désactivé par défaut.",
+        "en": "Queries api.github.com (read-only). Off by default.",
+    },
     "update_title": {"fr": "Nouvelle version", "en": "New version"},
     "update_copy": {"fr": "Copier", "en": "Copy"},
     "update_commands_label": {

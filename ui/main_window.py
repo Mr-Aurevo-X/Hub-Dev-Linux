@@ -170,7 +170,8 @@ class MainWindow(Adw.ApplicationWindow):
         app_settings.save_settings(self._settings)
 
     def _maybe_check_updates(self) -> bool:
-        self._run_update_check(manual=False)
+        if self._settings.get("check_updates_on_startup") is True:
+            self._run_update_check(manual=False)
         return False
 
     def _manual_check_updates(self) -> None:

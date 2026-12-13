@@ -14,6 +14,8 @@ DEFAULTS: dict[str, Any] = {
     "language_chosen": False,
     "last_page": "loopback",
     "nav_groups_expanded": {},
+    # Opt-in: no network call at startup unless the user ticks it in Preferences.
+    "check_updates_on_startup": False,
 }
 
 PAGE_KEYS = ("loopback", "textdiff", "snippets", "json", "env", "lua")

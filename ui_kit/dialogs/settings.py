@@ -60,7 +60,13 @@ def present(
         title=t("update_manual_hint", code),
         subtitle="",
     )
+    startup_row = Adw.SwitchRow(
+        title=t("update_on_startup", code),
+        subtitle=t("update_on_startup_sub", code),
+    )
+    startup_row.set_active(settings.get("check_updates_on_startup") is True)
     info.add(ver_row)
+    info.add(startup_row)
     info.add(hint_row)
     page.add(info)
 
@@ -143,6 +149,7 @@ def present(
 
         apply_theme(config_app_id=app_id, preset_id=preset)
         updated = dict(settings)
+        updated["check_updates_on_startup"] = bool(startup_row.get_active())
         if on_save is not None:
             on_save(updated)
         win.close()
