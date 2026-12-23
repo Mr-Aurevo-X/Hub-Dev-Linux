@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+import pytest
+
 from core import envutil, i18n
 from core import settings as app_settings
 
@@ -22,6 +24,7 @@ def test_coerce_page_aliases() -> None:
 
 
 def test_nav_registry() -> None:
+    pytest.importorskip("gi")
     from ui.nav import nav_pages, validate_nav_registry
 
     validate_nav_registry()
