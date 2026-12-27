@@ -1,7 +1,10 @@
 # Changelog — Hub Dev
 
-## Unreleased
+## 1.2.11 — 2026-12-27
 
+- Switching language updates the open pages at once and keeps the text you typed.
+- The title bar shows the app name and its version. The author is displayed as Mr-Aurevo.
+- The update button uses an icon that every theme has.
 - Update check: keeps working after the repository moves from `Mr-Aurevo-X` to `MrAurevo`. Links under these two owners only are accepted; a release that links its Flatpak anywhere else is ignored.
 
 ## 1.2.10 — 2026-12-13
