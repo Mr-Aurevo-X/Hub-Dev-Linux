@@ -5,6 +5,7 @@ import io
 import json
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 import pytest
 
@@ -172,3 +173,8 @@ def test_semver_gt_handles_short_and_prerelease_versions(remote, local, expected
 def test_semver_gt_equal_short_versions_do_not_crash() -> None:
     assert updater._semver_gt("1.3", "1.3.0") is False
     assert updater._semver_gt("v1.3.0", "1.3") is False
+
+
+def test_window_title_is_name_and_version() -> None:
+    src = (Path(__file__).resolve().parents[1] / "ui" / "main_window.py").read_text(encoding="utf-8")
+    assert 'title=f"{updater.app_display_name()} {updater.local_version()}"' in src

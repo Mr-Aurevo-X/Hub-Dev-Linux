@@ -11,7 +11,7 @@ cat > "${APPS}/hub-dev.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Hub Dev
-Comment=Loopback et outils dev — Mr-Aurevo-X
+Comment=Loopback et outils dev — Mr-Aurevo
 Exec=${BIN}/hub-dev
 Icon=org.mraurevox.HubDev
 Terminal=false

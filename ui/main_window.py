@@ -28,7 +28,7 @@ from ui_kit.shell import ShellLayout, build_main_layout
 
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, application: Adw.Application) -> None:
-        super().__init__(application=application, title=updater.app_display_name())
+        super().__init__(application=application, title=f"{updater.app_display_name()} {updater.local_version()}")
         self.add_css_class("uni-window")
         self.set_default_size(1100, 720)
         migrate_from_localdock()
