@@ -10,6 +10,14 @@ A local-first developer hub for Linux (GTK 4): find the dev servers on your disk
 
 On Windows, use [LocalDock](https://github.com/Mr-Aurevo-X/LocalDock) instead.
 
+![Hub Dev: loopback page](docs/screenshots/loopback.png)
+
+*Loopback page. Example screenshot: all the data shown is made up, nothing in it is real.*
+
+![Hub Dev: text diff page](docs/screenshots/text-diff.png)
+
+*Text diff page. Example screenshot: all the data shown is made up, nothing in it is real.*
+
 ## Features
 
 - **Loopback**: scans your disks (or a folder you link) for launchable dev servers — npm, pnpm, yarn, bun, Vite, Next.js, Flask, FastAPI, Django, Laravel `artisan`, Docker Compose, Rails, Makefiles — and shows them as tiles with their port and command.
