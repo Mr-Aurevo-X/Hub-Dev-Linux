@@ -34,6 +34,32 @@ def padded(child: Gtk.Widget) -> Gtk.Widget:
     return child
 
 
+def _inputs(root: Gtk.Widget) -> list[Gtk.Widget]:
+    """Editable widgets in tree order; the order does not depend on the language."""
+    if isinstance(root, (Gtk.Entry, Gtk.CheckButton)):
+        return [root]
+    if isinstance(root, Gtk.TextView):
+        return [root] if root.get_editable() else []
+    found: list[Gtk.Widget] = []
+    child = root.get_first_child()
+    while child is not None:
+        found += _inputs(child)
+        child = child.get_next_sibling()
+    return found
+
+
+def copy_inputs(old: Gtk.Widget, new: Gtk.Widget) -> None:
+    """Carry typed text and ticked boxes over to a page rebuilt in another language."""
+    for src, dst in zip(_inputs(old), _inputs(new), strict=True):
+        if isinstance(src, Gtk.TextView):
+            buf = src.get_buffer()
+            dst.get_buffer().set_text(buf.get_text(buf.get_start_iter(), buf.get_end_iter(), True))
+        elif isinstance(src, Gtk.CheckButton):
+            dst.set_active(src.get_active())
+        else:
+            dst.set_text(src.get_text())
+
+
 def copy_text(text: str, toast: Gtk.Widget | None = None) -> None:
     display = Gdk.Display.get_default()
     if display is None:

@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+from __future__ import annotations
+
 from pathlib import Path
 
 from gi.repository import Gtk
@@ -17,6 +19,10 @@ class TextDiffPage:
         self._path_a: Path | None = None
         self._path_b: Path | None = None
         self.widget = self._build()
+
+    def take_over(self, old: TextDiffPage) -> None:
+        self._set_a([old._path_a] if old._path_a else [])
+        self._set_b([old._path_b] if old._path_b else [])
 
     def receive_paths(self, paths: list[Path]) -> None:
         if not paths:

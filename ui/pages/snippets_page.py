@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+from __future__ import annotations
+
 from pathlib import Path
 
 from gi.repository import Gtk
@@ -15,6 +17,9 @@ class SnippetsPage:
         self._window = window
         self._toast = toast
         self.widget = self._build()
+        self._reload()
+
+    def take_over(self, _old: SnippetsPage) -> None:
         self._reload()
 
     def _build(self) -> Gtk.Widget:

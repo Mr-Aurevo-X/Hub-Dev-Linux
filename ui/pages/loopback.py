@@ -4,6 +4,7 @@ from __future__ import annotations
 import shlex
 import threading
 import webbrowser
+from collections.abc import Callable
 from pathlib import Path
 
 import gi
@@ -75,6 +76,7 @@ class LoopbackPage(Gtk.Box):
         self._disk_cancel = threading.Event()
         self._disk_thread: threading.Thread | None = None
         self._scan_hint = ""
+        self._after_scan: Callable[[], None] | None = None
         self.set_margin_top(12)
         self.set_margin_start(12)
         self.set_margin_end(12)
@@ -145,6 +147,17 @@ class LoopbackPage(Gtk.Box):
         self._reload_apps()
         self._reload_ports()
         self._reload_history()
+
+    def take_over(self, old: LoopbackPage) -> None:
+        self._selected_id = old._selected_id
+        self._sync_actions()
+
+    def postpone(self, action: Callable[[], None]) -> bool:
+        """While a disk scan runs, keep this page and run ``action`` once it ends."""
+        if self._disk_thread is None or not self._disk_thread.is_alive():
+            return False
+        self._after_scan = action
+        return True
 
     def _setup_drop(self) -> None:
         drop = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
@@ -585,11 +598,14 @@ class LoopbackPage(Gtk.Box):
         if error:
             self._scan_status.set_text("")
             self._error(error)
-            return False
-        history.append("scan-disk", str(added))
-        self._notify(i18n.t("loopback_scan_disk_done", count=str(added)))
-        self._reload_apps()
-        self._reload_history()
+        else:
+            history.append("scan-disk", str(added))
+            self._notify(i18n.t("loopback_scan_disk_done", count=str(added)))
+            self._reload_apps()
+            self._reload_history()
+        if self._after_scan is not None:
+            action, self._after_scan = self._after_scan, None
+            action()
         return False
 
     def _reload_ports(self) -> bool:
@@ -598,7 +614,7 @@ class LoopbackPage(Gtk.Box):
             item = Gtk.ListBoxRow()
             box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             text = Gtk.Label(label=f":{row.port} {row.process_name} (pid {row.pid})", xalign=0, hexpand=True)
-            kill = Gtk.Button(label="Kill")
+            kill = Gtk.Button(label=i18n.t("loopback_kill"))
             pid = row.pid
             kill.connect("clicked", lambda *_a, p=pid: self._kill(p))
             box.append(text)

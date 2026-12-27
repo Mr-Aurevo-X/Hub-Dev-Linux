@@ -16,6 +16,7 @@ from core.loopback.registry import migrate_from_localdock
 from ui import compat
 from ui.helpers import show_toast
 from ui.nav import NavSidebar, page_titles
+from ui.pages.common import copy_inputs
 from ui.pages.env_page import EnvPage
 from ui.pages.json_page import JsonPage
 from ui.pages.loopback import LoopbackPage
@@ -137,6 +138,24 @@ class MainWindow(Adw.ApplicationWindow):
         self._stack.add_named(widget, key)
         return page
 
+    def _rebuild_page(self, key: str) -> None:
+        """Same page in the current language, with what the user typed."""
+        old = self._pages[key]
+        postpone = getattr(old, "postpone", None)
+        if callable(postpone) and postpone(lambda: self._rebuild_page(key)):
+            return
+        visible = self._stack.get_visible_child_name()
+        old_widget = getattr(old, "widget", old)
+        self._stack.remove(old_widget)
+        del self._pages[key]
+        page = self._ensure_page(key)
+        copy_inputs(old_widget, getattr(page, "widget", page))
+        take_over = getattr(page, "take_over", None)
+        if callable(take_over):
+            take_over(old)
+        if visible is not None:
+            self._stack.set_visible_child_name(visible)
+
     def _on_nav_page_selected(self, key: str) -> None:
         self._ensure_page(key)
         self._show_page(key)
@@ -161,6 +180,10 @@ class MainWindow(Adw.ApplicationWindow):
         self._settings["language_chosen"] = True
         app_settings.save_settings(self._settings)
         self._nav_sidebar.relabel()
+        self._layout.update_language_button(lang)
+        self._layout.update_chrome_texts(lang)
+        for key in list(self._pages):
+            self._rebuild_page(key)
         current = self._stack.get_visible_child_name() or "loopback"
         titles = page_titles()
         self._layout.set_page_title(titles.get(current, current))
