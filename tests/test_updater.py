@@ -44,7 +44,10 @@ def test_parse_latest_release_requires_flatpak_asset() -> None:
                 "assets": [
                     {
                         "name": "org.mraurevox.HubDev.flatpak",
-                        "browser_download_url": "https://example.test/org.mraurevox.HubDev.flatpak",
+                        "browser_download_url": (
+                            "https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/download/"
+                            "v1.2.0/org.mraurevox.HubDev.flatpak"
+                        ),
                     }
                 ],
             }
@@ -56,7 +59,7 @@ def test_parse_latest_release_requires_flatpak_asset() -> None:
     commands = updater.format_update_dialog_commands(info)
     assert "rm -f org.mraurevox.HubDev.flatpak" in commands
     assert "wget --no-continue -O org.mraurevox.HubDev.flatpak" in commands
-    assert "https://example.test/org.mraurevox.HubDev.flatpak" in commands
+    assert info["flatpak_url"] in commands
     assert "flatpak install --user -y --reinstall ./org.mraurevox.HubDev.flatpak" in commands
     body = updater.format_update_dialog_body(info)
     assert "http" not in body

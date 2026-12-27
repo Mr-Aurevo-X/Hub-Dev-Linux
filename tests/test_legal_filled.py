@@ -59,7 +59,7 @@ def test_version_is_the_same_everywhere() -> None:
     meta = (ROOT / "packaging" / "flatpak" / "org.mraurevox.HubDev.metainfo.xml").read_text(encoding="utf-8")
     assert re.search(r'<release version="([^"]+)"', meta).group(1) == version
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert re.search(r"^## (\S+)", changelog, re.M).group(1) == version
+    assert re.search(r"^## (?!Unreleased)(\S+)", changelog, re.M).group(1) == version
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "releases/latest/download/org.mraurevox.HubDev.flatpak" in readme
     assert updater.RELEASE_REPO == "Mr-Aurevo-X/Hub-Dev-Linux"

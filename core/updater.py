@@ -12,12 +12,20 @@ import urllib.request
 from pathlib import Path
 
 FLATPAK_ID = "org.mraurevox.HubDev"
-RELEASE_REPO = "Mr-Aurevo-X/Hub-Dev-Linux"
+# Owners of the public repository, before and after its transfer. GitHub answers the old
+# API address with a redirect, so the first one stays the address we query.
+GITHUB_OWNERS = ("Mr-Aurevo-X", "MrAurevo")
+REPO_NAME = "Hub-Dev-Linux"
+RELEASE_REPO = f"{GITHUB_OWNERS[0]}/{REPO_NAME}"
 RELEASES_API = f"https://api.github.com/repos/{RELEASE_REPO}/releases"
 RELEASES_LATEST_API = f"{RELEASES_API}/latest"
 RELEASES_LIST_API = f"{RELEASES_API}?per_page=5"
 ASSET_NAME = f"{FLATPAK_ID}.flatpak"
 _TRANSIENT_HTTP = frozenset({502, 503, 504})
+_DOWNLOAD_RE = re.compile(
+    r"https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9._-]+)/releases/download/"
+    r"[A-Za-z0-9][A-Za-z0-9._+-]*/([A-Za-z0-9._-]+)"
+)
 
 
 def local_version() -> str:
@@ -81,6 +89,22 @@ def _fetch_latest() -> dict | None:
     return None
 
 
+def _is_our_download(url: str) -> bool:
+    """True for our Flatpak in our repository, under one of its two owners.
+
+    The address ends up in commands to copy and paste, so nothing else is accepted.
+    """
+    match = _DOWNLOAD_RE.fullmatch(url)
+    if match is None:
+        return False
+    owner, repo, asset = match.groups()
+    return (
+        owner.lower() in {name.lower() for name in GITHUB_OWNERS}
+        and repo == REPO_NAME
+        and asset == ASSET_NAME
+    )
+
+
 def parse_latest_release(data: object) -> dict | None:
     if isinstance(data, dict):
         release = data
@@ -99,7 +123,7 @@ def parse_latest_release(data: object) -> dict | None:
         if asset.get("name") == ASSET_NAME:
             url = str(asset.get("browser_download_url") or "")
             break
-    if not tag or not url:
+    if not tag or not _is_our_download(url):
         return None
     return {"version": tag, "flatpak_url": url, "html_url": str(release.get("html_url") or "")}
 

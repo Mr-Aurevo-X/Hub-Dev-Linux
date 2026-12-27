@@ -1,5 +1,9 @@
 # Changelog — Hub Dev
 
+## Unreleased
+
+- Update check: keeps working after the repository moves from `Mr-Aurevo-X` to `MrAurevo`. Links under these two owners only are accepted; a release that links its Flatpak anywhere else is ignored.
+
 ## 1.2.10 — 2026-12-13
 
 Audit release (Linux, Flatpak only).
