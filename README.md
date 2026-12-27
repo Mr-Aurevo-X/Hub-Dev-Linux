@@ -1,14 +1,14 @@
 # Hub Dev
 
-> **Work in progress.** Hub Dev works, but expect rough edges. Please report problems in the [issues](https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/issues).
+> **Work in progress.** Hub Dev works, but expect rough edges. Please report problems in the [issues](https://github.com/MrAurevo/Hub-Dev-Linux/issues).
 
 A local-first developer hub for Linux (GTK 4): find the dev servers on your disks, start and stop them, see every port open on loopback, plus small text, JSON, `.env` and Lua tools.
 
-[![Latest release](https://img.shields.io/github/v/release/Mr-Aurevo-X/Hub-Dev-Linux?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/MrAurevo/Hub-Dev-Linux?style=flat-square&label=&color=e53935)](https://github.com/MrAurevo/Hub-Dev-Linux/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 ![Platform: Linux (Flatpak)](https://img.shields.io/badge/platform-Linux%20(Flatpak)-informational?style=flat-square)
 
-On Windows, use [LocalDock](https://github.com/Mr-Aurevo-X/LocalDock) instead.
+On Windows, use [LocalDock](https://github.com/MrAurevo/LocalDock) instead.
 
 ![Hub Dev: loopback page](docs/screenshots/loopback.png)
 
@@ -35,10 +35,10 @@ Releases are Flatpak bundles only. You need [Flatpak](https://flatpak.org/setup/
 ```bash
 rm -f org.mraurevox.HubDev.flatpak
 wget --no-continue -O org.mraurevox.HubDev.flatpak \
-  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest/download/org.mraurevox.HubDev.flatpak
+  https://github.com/MrAurevo/Hub-Dev-Linux/releases/latest/download/org.mraurevox.HubDev.flatpak
 flatpak install --user -y --reinstall ./org.mraurevox.HubDev.flatpak
 wget --no-continue -O INSTALLER-RACCOURCI-FLATPAK.sh \
-  https://github.com/Mr-Aurevo-X/Hub-Dev-Linux/releases/latest/download/INSTALLER-RACCOURCI-FLATPAK.sh
+  https://github.com/MrAurevo/Hub-Dev-Linux/releases/latest/download/INSTALLER-RACCOURCI-FLATPAK.sh
 bash ./INSTALLER-RACCOURCI-FLATPAK.sh   # optional: menu shortcut
 flatpak run org.mraurevox.HubDev
 ```
@@ -69,7 +69,7 @@ bash packaging/build-flatpak.sh         # → dist/org.mraurevox.HubDev.flatpak
 
 ## Support the project
 
-If Hub Dev saves you time, you can support the author: https://github.com/Mr-Aurevo-X#user-content-support (in the app: **Support** tab). Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
+If Hub Dev saves you time, you can support the author: https://mraurevo.com/#support (in the app: **Support** tab). Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
 
 ## Security
 
@@ -87,4 +87,4 @@ Hub Dev is provided as is, without warranty of any kind.
 
 ---
 
-Copyright © 2026 Mr-Aurevo-X · https://mr-aurevo-x.github.io
+Copyright © 2026 Mr-Aurevo-X · https://mraurevo.com
